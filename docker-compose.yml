@@ -1,0 +1,37 @@
+services:
+  backend:
+    build: ./backend
+    container_name: food-backend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/fooddb
+
+  frontend:
+    build: ./frontend
+    container_name: food-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  admin:
+    build: ./admin
+    container_name: food-admin
+    ports:
+      - "3001:3000"   # external 3001 → internal 3000
+    depends_on:
+      - backend
+
+  mongo:
+    image: mongo:6
+    container_name: food-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+volumes:
+  mongo_data:
